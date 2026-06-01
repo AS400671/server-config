@@ -55,7 +55,6 @@ public.main.stypr.network {
     # WAF
 
     root * /usr/share/caddy
-    root * /usr/share/caddy
     file_server {
        	hide .git .htaccess .htpasswd .hg .svn .well-known .config
     }
