@@ -22,9 +22,9 @@ public.main.stypr.network {
         -X-frame-options
         -X-powered-by
         -Via
-        ?Access-Control-Allow-Methods "POST, GET, OPTIONS"
-        ?Access-Control-Allow-Origin "*"
-        ?Cache-Control "public, max-age=1800, must-revalidate"
+        Access-Control-Allow-Methods "POST, GET, OPTIONS"
+        Access-Control-Allow-Origin "https://stypr.network"
+        Cache-Control "public, max-age=3600, must-revalidate"
         Content-Security-Policy "default-src 'self'; base-uri 'self'; frame-ancestors 'self' https://stypr.network; object-src 'none'; form-action 'self'; upgrade-insecure-requests"
         Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"
         Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
@@ -39,9 +39,9 @@ public.main.stypr.network {
             -Via
             -X-frame-options
             -X-powered-by
-            ?Access-Control-Allow-Methods "POST, GET, OPTIONS"
-            ?Access-Control-Allow-Origin "*"
-            Cache-Control "public, max-age=1800, must-revalidate"
+            Access-Control-Allow-Methods "POST, GET, OPTIONS"
+            Access-Control-Allow-Origin "https://stypr.network"
+            Cache-Control "public, max-age=3600, must-revalidate"
             Content-Security-Policy "default-src 'self'; base-uri 'self'; frame-ancestors 'self' https://stypr.network; object-src 'none'; form-action 'self'; upgrade-insecure-requests"
             Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"
             Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"

@@ -32,7 +32,6 @@ services:
     ports:
       - "80:8080/tcp"
       - "443:8443/tcp"
-      - "443:8443/udp"
     volumes:
       - ./caddy/config:/etc/caddy:ro
       - ./caddy/data:/data:rw
@@ -45,8 +44,6 @@ services:
       - /var/tmp:rw,noexec,nosuid,nodev,size=64m,uid=65534,gid=65534
       - /run:rw,noexec,nosuid,nodev,size=16m,uid=65534,gid=65534
       - /config:rw,noexec,nosuid,nodev,size=32m,uid=65534,gid=65534
-    labels:
-      - "com.centurylinklabs.watchtower.enable=true"
     security_opt:
       - no-new-privileges:true
     networks:
