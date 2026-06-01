@@ -1,0 +1,66 @@
+{
+    email redacted@stypr.network
+    admin off
+
+    http_port 8080
+    https_port 8443
+}
+
+point.seattle.stypr.network,
+public.main.stypr.network {
+    # import logging/default.conf
+    log {
+        format json {
+            time_format rfc3339
+        }
+        output file /var/log/caddy/default.log
+    }
+
+    # import config/headers.conf
+    header /* {
+        Server "stypr"
+        -X-frame-options
+        -X-powered-by
+        -Via
+        ?Access-Control-Allow-Methods "POST, GET, OPTIONS"
+        ?Access-Control-Allow-Origin "*"
+        ?Cache-Control "public, max-age=1800, must-revalidate"
+        Content-Security-Policy "default-src 'self'; base-uri 'self'; frame-ancestors 'self' https://stypr.network; object-src 'none'; form-action 'self'; upgrade-insecure-requests"
+        Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"
+        Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "SAMEORIGIN"
+        defer
+    }
+
+    handle_errors {
+        header /* {
+            Server "stypr"
+            -Via
+            -X-frame-options
+            -X-powered-by
+            ?Access-Control-Allow-Methods "POST, GET, OPTIONS"
+            ?Access-Control-Allow-Origin "*"
+            Cache-Control "public, max-age=1800, must-revalidate"
+            Content-Security-Policy "default-src 'self'; base-uri 'self'; frame-ancestors 'self' https://stypr.network; object-src 'none'; form-action 'self'; upgrade-insecure-requests"
+            Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"
+            Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+            X-Content-Type-Options "nosniff"
+            X-Frame-Options "SAMEORIGIN"
+            defer
+        }
+    }
+
+    # import config/security.conf
+    # WAF
+
+    root * /usr/share/caddy
+    root * /usr/share/caddy
+    file_server {
+       	hide .git .htaccess .htpasswd .hg .svn .well-known .config
+    }
+}
+
+:80 {
+    redir https://stypr.network{uri} 308
+}
