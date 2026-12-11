@@ -1,0 +1,131 @@
+#!/usr/sbin/nft -f
+
+# This is a sample script used by AS400671. For reference only.
+# Requires nftables and kernel versions supporting 'destroy table'.
+# IMPORTANT: Set ROUTER4/ROUTER6 to addresses locally assigned to EACH router.
+# Values below are the addresses supplied for the router in the question.
+
+define WAN = "enp1s0"
+
+define PROTECTED4 = {
+    **REDACTED**/24
+}
+
+define PROTECTED6 = {
+    **REDACTED**/48,
+    **REDACTED**/48,
+    **REDACTED**/48
+}
+
+define SOMETHING4 = **REDACTED**
+define SOMETHING6 = **REDACTED**
+
+define ROUTER4 = {
+    **REDACTED**,
+    **REDACTED**,
+}
+define ROUTER6 = {
+    **REDACTED**,
+    **REDACTED**,
+    **REDACTED**
+}
+
+# Remove the old rules and any old tracking state atomically.
+# Leave unrelated nftables tables, BIRD and XDP alone.
+destroy table netdev edge_protect
+
+table netdev edge_protect {
+    # Per-source state is bounded to protect a low-RAM router.
+    # Inactive sources expire after 30 seconds.
+    set irc_syn4_sources {
+        type ipv4_addr
+        flags dynamic, timeout
+        timeout 30s
+        size 4096
+    }
+
+    set irc_syn6_sources {
+        type ipv6_addr
+        flags dynamic, timeout
+        timeout 30s
+        size 4096
+    }
+
+    set irc_pkt4_sources {
+        type ipv4_addr
+        flags dynamic, timeout
+        timeout 30s
+        size 4096
+    }
+
+    set irc_pkt6_sources {
+        type ipv6_addr
+        flags dynamic, timeout
+        timeout 30s
+        size 4096
+    }
+
+    # TCP/80 + TCP/443 share one SYN bucket per source address.
+    # These limits apply only to INITIAL SYNs, not HTTPS download data.
+    set web_syn4_sources {
+        type ipv4_addr
+        flags dynamic, timeout
+        timeout 30s
+        size 4096
+    }
+    set web_syn6_sources {
+        type ipv6_addr
+        flags dynamic, timeout
+        timeout 30s
+        size 4096
+    }
+
+    chain wan_ingress {
+        type filter hook ingress device $WAN priority -500;
+        policy accept;
+
+        # Aggregate ping limits, still shared across each address-family set.
+        ip daddr $PROTECTED4 \
+            icmp type echo-request \
+            limit rate over 500/second burst 1000 packets \
+            counter drop
+
+        ip6 daddr $PROTECTED6 \
+            icmpv6 type echo-request \
+            limit rate over 500/second burst 1000 packets \
+            counter drop
+
+        # snipped to hide
+        ip daddr $REDACTED_HOST tcp dport $REDACTED_PORT \
+            tcp flags & (syn | ack | rst | fin) == syn \
+            update @irc_syn4_sources { ip saddr limit rate over 20/second burst 40 packets } \
+            counter drop
+
+        ip6 daddr $REDACTED_HOST tcp dport $REDACTED_PORT \
+            tcp flags & (syn | ack | rst | fin) == syn \
+            update @irc_syn6_sources { ip6 saddr limit rate over 20/second burst 40 packets } \
+            counter drop
+
+        # per-SOURCE total incoming packet limits.
+        # 1000 packets/s per source, burst 2000. This includes data and ACKs.
+        ip daddr $REDACTED_HOST tcp dport $REDACTED_PORT \
+            update @irc_pkt4_sources { ip saddr limit rate over 10000/second burst 5000 packets } \
+            counter drop
+
+        ip6 daddr $REDACTED_HOST tcp dport $REDACTED_PORT \
+            update @irc_pkt6_sources { ip6 saddr limit rate over 10000/second burst 5000 packets } \
+            counter drop
+
+        # HTTP + HTTPS to THIS router's IP addresses:
+        # per-source initial SYN limits shared across TCP 80 and 443.
+        # No limits on established TCP data or downloads.
+        ip daddr $ROUTER4 tcp dport { 80, 443 } \
+            tcp flags & (syn | ack | rst | fin) == syn \
+            update @web_syn4_sources { ip saddr limit rate over 30/second burst 60 packets } counter drop
+        ip6 daddr $ROUTER6 tcp dport { 80, 443 } \
+            tcp flags & (syn | ack | rst | fin) == syn \
+            update @web_syn6_sources { ip6 saddr limit rate over 30/second burst 60 packets } counter drop
+
+        # Unmatched traffic passes: BGP, WireGuard and other TCP/UDP ports.
+    }
+}

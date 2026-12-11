@@ -19,21 +19,18 @@ Please remove accordingly when the error appears on your machine.
 ## Technologies used for PoPs
 
 * BIRD
-    * 3.3.0 and higher
-        - Starting from May 30 2026, AS400671 uses [official repo](https://pkg.labs.nic.cz/doc/?project=bird) from nic.cz to install and upgrade the latest version. It's much more secure and better.
-        - You may also use [manually compiled](./bird/scripts/install-latest.sh) ones. (Proceed with caution)
+    * 3.4.0 and higher
+        - Starting from May 30 2026, AS400671 uses [official repo](https://pkg.labs.nic.cz/doc/?project=bird) from nic.cz to install and upgrade to the latest version. It's much more secure and better.
+        - You may also use [manually compiled](./bird/scripts/install-latest.sh) ones. (Proceed with caution, NOT RECOMMENDED)
     * RPKI (RFC6811, RFC8893) check is implemented with `rpki-client`
     * BGP Large Communities (RFC8092) implemented (Check https://stypr.network/#community)
     * Route Leak Prevention and Detection (RFC9234) added for [bird](https://bird.nic.cz/doc/bird-3.3.0.html#bgp-local-role)
     * Configurations of interconnects with upstream, peers, etc.
         * Exchanges are mostly connected over GRETAP for stability
+    * [hardened-malloc](https://github.com/GrapheneOS/hardened_malloc/) used on production routers
 
 * Web
-    * Hardened Caddy (gvisor container with selinux enforced docker)
-      - PHP has been removed to reduce attack surfaces, replaced looking glass to bgp.tool LG.
-      - Some files are still available on web/legacy directory.
-    * Python
-      - For cronjobs; used for crawling interconnected IXPs, peers, etc.
+    * Entire web surface removed for security hardening
 
 * Network
     * All inbound/outbound connections go through wg0 (WireGuard)

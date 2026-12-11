@@ -4,8 +4,8 @@ set -eu
 # AS400671 uses the latest version of BIRD 3
 # because distro packages may lag behind current BIRD 3 releases.
 
-BIRD_VERSION="v3.3.0"
-BIRD_COMMIT="10682b7befc59ddf5bf357bfb412ec63270141d2"
+BIRD_VERSION="v3.4.1"
+BIRD_COMMIT="55eefb619e3715984248fd2c0adddfa0ff2529c9"
 BIRD_REPO="https://gitlab.nic.cz/labs/bird.git"
 
 

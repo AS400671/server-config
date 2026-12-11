@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # cron: 0 2 * * 0 /directory/gvisor/update.sh >> /directory/gvisor/update.log 2>&1
-# use this script only if you haven't installed through distro repo method
+# ONLY use this script only if you haven't installed through distro repo method (NOT RECOMMENDED)
 
 set -euo pipefail
 
